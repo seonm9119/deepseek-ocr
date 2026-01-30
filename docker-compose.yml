@@ -1,0 +1,32 @@
+services:
+  deepseek-ocr:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: deepseek-ocr:latest
+    container_name: deepseek-ocr
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - HF_HOME=/root/.cache/huggingface
+      - PYTHONUNBUFFERED=1
+
+    volumes:
+      - .:/deepseekocr
+      - ${HOME}/.cache/huggingface:/root/.cache/huggingface
+      - /home/aipim/data:/home/aipim/data
+
+    working_dir: /deepseekocr
+    command: python -u finetune.py
+    stdin_open: true
+    tty: true
+    shm_size: '16gb'
